@@ -158,6 +158,14 @@ export default function Resultado({ user }) {
     try { salvarArquivo(await api.relatorio(id)); } catch (e) { setError(e.message); }
   }
 
+  async function excluir() {
+    if (!window.confirm('Excluir esta conversa? Ela sai do histórico e não volta.')) return;
+    try {
+      await api.excluirSessao(id);
+      navigate('/conversas');
+    } catch (e) { setError(e.message); }
+  }
+
   async function novaConversa() {
     try {
       const nova = await api.iniciarSessao({
@@ -338,6 +346,7 @@ export default function Resultado({ user }) {
       <div className="resultado-acoes">
         <button className="btn btn-outline" onClick={() => navigate(s.bancada ? '/admin/bancada' : '/inicio')}>Voltar</button>
         {pronto && <button className="btn btn-outline" onClick={baixar}>Baixar a conversa e a avaliação (.md)</button>}
+        {isAdmin && !s.bancada && !rodando && <button className="btn btn-outline btn-excluir" onClick={excluir}>Excluir conversa</button>}
         {souDono && !s.bancada && s.status !== 'em_andamento' && (
           <button className="btn btn-primary" onClick={novaConversa}>Nova conversa com {c.curto}</button>
         )}

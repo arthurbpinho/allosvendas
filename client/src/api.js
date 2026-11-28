@@ -93,6 +93,7 @@ export const api = {
   avaliar: (id, modoAval) => post(`/sessoes/${enc(id)}/avaliar`, { modoAval }),
   avaliarPlaybook: (id) => post(`/sessoes/${enc(id)}/avaliar-playbook`),
   relatorio: (id) => request(`/sessoes/${enc(id)}/relatorio`),
+  excluirSessao: (id) => del(`/sessoes/${enc(id)}`),
 
   usuarios: () => request('/admin/usuarios'),
   criarUsuario: (dados) => post('/admin/usuarios', dados),

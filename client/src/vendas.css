@@ -375,3 +375,4 @@ code { font-size: 0.9em; background: var(--cream-2); padding: 1px 5px; border-ra
   .material { padding: 18px 16px; }
   .palco-contador { display: none; }
 }
+.btn-excluir { color: var(--danger); border-color: rgba(184, 58, 58, 0.35); margin-left: auto; }

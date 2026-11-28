@@ -889,6 +889,26 @@ app.get('/api/sessoes/:id', auth, (req, res) => {
   res.json(visaoDaSessao(s, req.user));
 });
 
+// O gestor apaga uma conversa (um teste, por exemplo). As da bancada saem por
+// “Limpar resultados”; uma conversa com IA em andamento espera terminar.
+app.delete('/api/sessoes/:id', auth, soAdmin, async (req, res) => {
+  const id = req.params.id;
+  if (ocupadas.has(id)) return res.status(409).json({ error: 'Aguarde a resposta em andamento.' });
+  const motivo = await withFileLock(SESSOES, () => {
+    const lista = lerSessoes();
+    const s = lista.find((x) => x.id === id);
+    if (!s) return 'nao';
+    if (s.bancada) return 'bancada';
+    if (s.status === 'avaliando' || (s.avaliacao && s.avaliacao.verPlaybook === 'rodando')) return 'avaliando';
+    writeJSON(SESSOES, lista.filter((x) => x.id !== id));
+    return null;
+  });
+  if (motivo === 'nao') return res.status(404).json({ error: 'Conversa não encontrada.' });
+  if (motivo === 'bancada') return res.status(409).json({ error: 'Conversas da bancada saem por “Limpar resultados”, na bancada.' });
+  if (motivo === 'avaliando') return res.status(409).json({ error: 'Espere a avaliação terminar para excluir.' });
+  res.json({ ok: true });
+});
+
 // Conversas com uma chamada de IA em andamento: evita duas respostas
 // simultâneas na mesma conversa (duplo clique, duas abas).
 const ocupadas = new Set();
