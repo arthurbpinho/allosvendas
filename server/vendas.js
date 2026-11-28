@@ -414,8 +414,19 @@ function trocasDe(turnos) {
 // Quando o caso tem vozes, cada linha que começa com um dos nomes seguido de
 // dois-pontos abre uma fala daquela pessoa; as linhas seguintes continuam a mesma
 // fala. Uma linha que é só marcação, antes de qualquer nome, aparece sem nome.
+// Com uma pessoa só, o modelo às vezes começa a fala pelo próprio nome
+// (“Wellington: …”). Na tela, o nome já aparece: o prefixo sai. O log dos
+// avaliadores e a memória do simulador ficam com o texto como veio.
+function semNomeNaFrente(caso, texto) {
+  if (caso.vozes && caso.vozes.length) return String(texto);
+  const nomes = [...new Set([caso.curto, caso.nome].filter(Boolean))]
+    .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  if (!nomes) return String(texto);
+  return String(texto).replace(new RegExp(`^\\s*\\**\\s*(?:${nomes})\\s*\\**\\s*:\\s*\\**\\s*`, 'i'), '');
+}
+
 function falasDoComprador(caso, texto) {
-  const inteiro = [{ quem: caso.curto, texto: String(texto), voz: null, marca: false }];
+  const inteiro = [{ quem: caso.curto, texto: semNomeNaFrente(caso, texto), voz: null, marca: false }];
   if (!caso.vozes || !caso.vozes.length) return inteiro;
   const nomes = caso.vozes.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
   const re = new RegExp(`^\\s*\\**\\s*(${nomes})\\s*\\**\\s*:\\s*\\**\\s*`, 'i');
@@ -794,6 +805,7 @@ module.exports = {
   campoEstado,
   trocasDe,
   falasDoComprador,
+  semNomeNaFrente,
   montarLog,
   PERFIS,
   perfilPorId,
