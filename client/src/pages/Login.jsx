@@ -25,9 +25,9 @@ export default function Login({ onLogin }) {
   return (
     <div className="login-container">
       <div className="login-card">
-        <div className="login-eyebrow">Associação Allos</div>
+        <div className="login-eyebrow">Aura Saúde</div>
         <h1>all<span className="accent">_OS</span></h1>
-        <p className="subtitle">treino de vendas com compradores simulados</p>
+        <p className="subtitle">treino de vendas dos planos empresariais da Aura</p>
         <div className="login-ornament" />
 
         <form onSubmit={handleSubmit}>

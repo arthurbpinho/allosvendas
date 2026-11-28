@@ -1,8 +1,8 @@
 // Cliente HTTP do app. Mesmo esquema do all_OS: token JWT no localStorage,
 // 401 derruba a sessão e devolve ao login.
 const BASE = '/api';
-const TOKEN_KEY = 'allos_vendas_token';
-const USER_KEY = 'allos_vendas_user';
+const TOKEN_KEY = 'aura_vendas_token';
+const USER_KEY = 'aura_vendas_user';
 
 export function getToken() {
   try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
@@ -44,11 +44,32 @@ async function request(path, options = {}) {
     clearAuth();
     for (const fn of sessionListeners) { try { fn(); } catch {} }
   }
-  if (!res.ok) throw new Error((data && data.error) || `Erro ${res.status}`);
+  if (!res.ok) {
+    const e = new Error((data && data.error) || `Erro ${res.status}`);
+    e.status = res.status;
+    e.data = data;
+    throw e;
+  }
   return data;
 }
 
 const post = (path, body) => request(path, { method: 'POST', body: JSON.stringify(body || {}) });
+const put = (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body || {}) });
+const del = (path) => request(path, { method: 'DELETE' });
+const enc = encodeURIComponent;
+
+// Baixa um texto como arquivo (o servidor devolve { nome, texto }).
+export function salvarArquivo({ nome, texto }, tipo = 'text/markdown') {
+  const blob = new Blob([texto], { type: `${tipo};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export const api = {
   async login(username, password) {
@@ -59,23 +80,37 @@ export const api = {
   me: () => request('/me'),
 
   compradores: () => request('/compradores'),
-  comprador: (id) => request(`/compradores/${encodeURIComponent(id)}`),
-  preparacao: () => request('/preparacao'),
+  comprador: (id) => request(`/compradores/${enc(id)}`),
+  materiais: () => request('/materiais'),
 
-  iniciarSessao: (compradorId) => post('/sessoes', { compradorId }),
+  iniciarSessao: (dados) => post('/sessoes', dados),
   sessoes: () => request('/sessoes'),
-  sessao: (id) => request(`/sessoes/${encodeURIComponent(id)}`),
-  enviar: (id, texto) => post(`/sessoes/${encodeURIComponent(id)}/mensagens`, { texto }),
-  encerrar: (id) => post(`/sessoes/${encodeURIComponent(id)}/encerrar`),
-  avaliar: (id) => post(`/sessoes/${encodeURIComponent(id)}/avaliar`),
+  sessao: (id) => request(`/sessoes/${enc(id)}`),
+  enviar: (id, texto) => post(`/sessoes/${enc(id)}/mensagens`, { texto }),
+  responder: (id) => post(`/sessoes/${enc(id)}/responder`),
+  avatar: (id) => post(`/sessoes/${enc(id)}/avatar`),
+  encerrar: (id) => post(`/sessoes/${enc(id)}/encerrar`),
+  avaliar: (id, modoAval) => post(`/sessoes/${enc(id)}/avaliar`, { modoAval }),
+  avaliarPlaybook: (id) => post(`/sessoes/${enc(id)}/avaliar-playbook`),
+  relatorio: (id) => request(`/sessoes/${enc(id)}/relatorio`),
 
   usuarios: () => request('/admin/usuarios'),
   criarUsuario: (dados) => post('/admin/usuarios', dados),
-  trocarSenha: (id, password) => request(`/admin/usuarios/${encodeURIComponent(id)}/senha`, { method: 'PUT', body: JSON.stringify({ password }) }),
-  excluirUsuario: (id) => request(`/admin/usuarios/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  trocarSenha: (id, password) => put(`/admin/usuarios/${enc(id)}/senha`, { password }),
+  excluirUsuario: (id) => del(`/admin/usuarios/${enc(id)}`),
 
   promptsStatus: () => request('/admin/prompts'),
-  subirPrompt: (slot, conteudo, nomeArquivo) => request(`/admin/prompts/${encodeURIComponent(slot)}`, { method: 'PUT', body: JSON.stringify({ conteudo, nomeArquivo }) }),
+  subirPrompt: (slot, conteudo, nomeArquivo) => put(`/admin/prompts/${enc(slot)}`, { conteudo, nomeArquivo }),
+  subirPacote: (conteudo, nomeArquivo) => put('/admin/pacote', { conteudo, nomeArquivo }),
   subirComprador: (conteudo, nomeArquivo) => post('/admin/compradores', { conteudo, nomeArquivo }),
-  excluirComprador: (id) => request(`/admin/compradores/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  excluirComprador: (id) => del(`/admin/compradores/${enc(id)}`),
+
+  documentacao: () => request('/admin/documentacao'),
+  pacote: () => request('/admin/documentacao/pacote'),
+
+  bancada: () => request('/admin/bancada'),
+  rodarBancada: (cfg) => post('/admin/bancada', cfg),
+  pararBancada: () => post('/admin/bancada/parar'),
+  limparBancada: () => del('/admin/bancada'),
+  relatorioBancada: (formato) => request(`/admin/bancada/relatorio?formato=${enc(formato)}`),
 };

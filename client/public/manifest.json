@@ -1,7 +1,7 @@
 {
-  "name": "all_OS · Treino de Vendas Allos",
-  "short_name": "all_OS Vendas",
-  "description": "Treino de vendas da Associação Allos com compradores simulados por IA.",
+  "name": "all_OS · Treino de Vendas Aura",
+  "short_name": "Aura Vendas",
+  "description": "Treino de vendas dos planos empresariais da Aura Saúde, com compradores simulados por IA.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
