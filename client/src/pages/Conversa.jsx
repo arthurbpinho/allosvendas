@@ -1,46 +1,93 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
-import RichText from '../components/RichText';
 import Markdown from '../components/Markdown';
-import { iniciais } from './Compradores';
+import { Turnos, PalcoTopo, lerCfg, gravarCfg, MODO_AVAL_ROTULO } from '../treino';
+
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+const toque = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
 export default function Conversa({ user }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [sessao, setSessao] = useState(null);
-  const [mensagens, setMensagens] = useState([]);
+  const [sessao, setSessaoState] = useState(null);
+  const [ficha, setFicha] = useState('');
+  const [mat, setMat] = useState(null);
   const [input, setInput] = useState('');
-  const [enviando, setEnviando] = useState(false);
-  const [terminou, setTerminou] = useState(false);
-  const [trocas, setTrocas] = useState(0);
+  const [esperando, setEsperando] = useState(null); // 'comprador' | 'avatar' | null
+  const [auto, setAuto] = useState(false);
+  const [falha, setFalha] = useState('');
   const [error, setError] = useState('');
-  const [confirmarEncerrar, setConfirmarEncerrar] = useState(false);
+  const [cfg, setCfg] = useState(lerCfg);
+  const [doc, setDoc] = useState(null); // 'portfolio' | 'playbook'
+  const [confirmar, setConfirmar] = useState(false);
   const [avaliando, setAvaliando] = useState(false);
-  const [materiais, setMateriais] = useState(null); // { ficha, portfolio, criterios } quando aberto
-  const [abaMaterial, setAbaMaterial] = useState('ficha');
+  const sessaoRef = useRef(null);
+  const rodandoRef = useRef(false);
   const fimRef = useRef(null);
   const textareaRef = useRef(null);
+  const isAdmin = user.role === 'admin';
+  const bastidores = isAdmin && cfg.bastidores;
+
+  const setSessao = useCallback((s) => { sessaoRef.current = s; setSessaoState(s); }, []);
+
+  // Vendedor-IA: fala, o comprador responde, e assim até alguém encerrar ou pausar.
+  const rodarAvatar = useCallback(async () => {
+    if (rodandoRef.current) return;
+    rodandoRef.current = true;
+    setAuto(true);
+    setFalha('');
+    try {
+      let s = sessaoRef.current;
+      while (rodandoRef.current && s && !s.fim) {
+        const ultimo = s.turnos[s.turnos.length - 1];
+        if (!ultimo || ultimo.quem === 'C') {
+          setEsperando('avatar');
+          s = await api.avatar(id);
+          setSessao(s);
+          setEsperando(null);
+          if (s.fim || !rodandoRef.current) break;
+        }
+        setEsperando('comprador');
+        s = await api.responder(id);
+        setSessao(s);
+        setEsperando(null);
+        await pausa(300);
+      }
+    } catch (e) {
+      if (e.data?.sessao) setSessao(e.data.sessao);
+      setFalha(e.message);
+    } finally {
+      rodandoRef.current = false;
+      setAuto(false);
+      setEsperando(null);
+    }
+  }, [id, setSessao]);
 
   useEffect(() => {
+    let vivo = true;
     api.sessao(id)
-      .then((s) => {
-        // Conversa que não está mais em andamento abre na tela do resultado.
-        if (s.status !== 'em_andamento' && s.status !== 'encerrada') {
+      .then(async (s) => {
+        if (!vivo) return;
+        if (s.legado || (s.status !== 'em_andamento' && s.status !== 'encerrada')) {
           navigate(`/conversas/${s.id}`, { replace: true });
           return;
         }
         setSessao(s);
-        setMensagens(s.mensagens);
-        setTrocas(s.trocas);
-        setTerminou(s.status === 'encerrada');
+        if (s.pendente && s.modo === 'manual') setFalha('A última mensagem ainda não teve resposta.');
+        const [c, m] = await Promise.all([api.comprador(s.comprador.id).catch(() => null), api.materiais().catch(() => null)]);
+        if (!vivo) return;
+        setFicha(c ? c.ficha : '');
+        setMat(m);
+        if (s.modo === 'avatar' && !s.fim && s.turnos.length === 0) rodarAvatar();
       })
       .catch((e) => setError(e.message));
-  }, [id, navigate]);
+    return () => { vivo = false; rodandoRef.current = false; };
+  }, [id, navigate, setSessao, rodarAvatar]);
 
   useEffect(() => {
-    fimRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [mensagens, enviando]);
+    fimRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [sessao, esperando, falha]);
 
   // Textarea cresce com o texto, até um teto.
   useEffect(() => {
@@ -50,50 +97,60 @@ export default function Conversa({ user }) {
     el.style.height = `${Math.min(el.scrollHeight, 180)}px`;
   }, [input]);
 
-  async function enviar() {
+  async function enviar(e) {
+    e?.preventDefault();
     const texto = input.trim();
-    if (!texto || enviando || terminou) return;
+    const s0 = sessaoRef.current;
+    if (!texto || esperando || !s0 || s0.fim || falha) return;
     setError('');
     setInput('');
-    setMensagens((m) => [...m, { autor: 'vendedor', texto }]);
-    setEnviando(true);
+    setSessao({ ...s0, turnos: [...s0.turnos, { quem: 'V', texto }] });
+    setEsperando('comprador');
     try {
-      const r = await api.enviar(id, texto);
-      setMensagens((m) => [...m, { autor: 'comprador', texto: r.resposta }]);
-      setTrocas(r.trocas);
-      if (r.fim) setTerminou(true);
-    } catch (e) {
-      // A mensagem não foi registrada: volta para o campo, para reenviar.
-      setMensagens((m) => m.slice(0, -1));
-      setInput(texto);
-      setError(e.message);
+      setSessao(await api.enviar(id, texto));
+    } catch (err) {
+      if (err.data?.sessao) {
+        setSessao(err.data.sessao);
+        setFalha(err.message);
+      } else {
+        // A mensagem não foi registrada: volta para o campo, para reenviar.
+        setSessao(s0);
+        setInput(texto);
+        setError(err.message);
+      }
     } finally {
-      setEnviando(false);
+      setEsperando(null);
+    }
+  }
+
+  async function tentarDeNovo() {
+    setFalha('');
+    if (sessaoRef.current?.modo === 'avatar') { rodarAvatar(); return; }
+    setEsperando('comprador');
+    try {
+      setSessao(await api.responder(id));
+    } catch (err) {
+      if (err.data?.sessao) setSessao(err.data.sessao);
+      setFalha(err.message);
+    } finally {
+      setEsperando(null);
     }
   }
 
   function onKeyDown(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !toque) {
       e.preventDefault();
       enviar();
     }
   }
 
-  async function encerrar() {
-    setConfirmarEncerrar(false);
-    try {
-      await api.encerrar(id);
-      setTerminou(true);
-    } catch (e) {
-      setError(e.message);
-    }
-  }
-
   async function avaliar() {
+    setConfirmar(false);
+    rodandoRef.current = false;
     setAvaliando(true);
     setError('');
     try {
-      await api.avaliar(id);
+      await api.avaliar(id, sessaoRef.current.modoAval);
       navigate(`/conversas/${id}`);
     } catch (e) {
       setError(e.message);
@@ -101,10 +158,14 @@ export default function Conversa({ user }) {
     }
   }
 
-  async function abrirMateriais() {
+  async function recomecar() {
+    const s = sessaoRef.current;
+    rodandoRef.current = false;
     try {
-      const [c, p] = await Promise.all([api.comprador(sessao.comprador.id), api.preparacao()]);
-      setMateriais({ ficha: c.ficha, portfolio: p.portfolio, criterios: p.criterios });
+      const nova = await api.iniciarSessao({
+        compradorId: s.comprador.id, modo: s.modo, perfil: s.perfil?.id, modoAval: s.modoAval, rapido: cfg.rapido,
+      });
+      navigate(`/conversa/${nova.id}`);
     } catch (e) {
       setError(e.message);
     }
@@ -117,38 +178,31 @@ export default function Conversa({ user }) {
   }
 
   const c = sessao.comprador;
-  const relogio = c.minutos ? `~${Math.round((trocas * c.minutos) / c.trocas)} de ${c.minutos} min` : null;
+  const pb = sessao.modoAval === 'playbook';
+  const etapas = mat ? mat.etapas.filter((e) => e.contatos.includes(c.tipo)) : [];
+  const vazio = sessao.turnos.length === 0 && !esperando;
+  const podeAvaliar = sessao.trocas >= 2 && !esperando && !auto && !avaliando;
+  const quemEspera = esperando === 'avatar' ? 'O vendedor-IA' : c.curto;
+  const verbo = c.canal === 'whatsapp'
+    ? (esperando === 'avatar' ? 'está escrevendo' : 'está digitando')
+    : (esperando !== 'avatar' && c.vozes ? 'na chamada' : 'está falando');
+  const perfilNome = sessao.perfil?.nome;
 
   return (
-    <div className="chat-container">
-      <div className="chat-header">
-        <button onClick={() => navigate('/compradores')} className="btn btn-outline btn-sm">
+    <div className="conversa-pagina">
+      <div className="conversa-cabeca">
+        <button onClick={() => { rodandoRef.current = false; navigate('/inicio'); }} className="btn btn-outline btn-sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          Sair
+          Início
         </button>
-        <span className="comprador-avatar chat-header-avatar" aria-hidden="true">{iniciais(c.nome)}</span>
-        <div className="chat-title">
+        <div className="conversa-titulo">
           <h3>{c.nome}</h3>
-          <div className="chat-status">{c.canalCurto} · {c.papel}</div>
+          <div className="conversa-sub">{c.empresa} · {c.tipoRotulo}, {c.situacao}</div>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <div className="timer-chip" title="Trocas: mensagens suas já respondidas">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-            <span>troca {trocas}/{c.trocas}{relogio ? ` · ${relogio}` : ''}</span>
-          </div>
-          <button onClick={abrirMateriais} className="btn btn-outline btn-sm" title="Ficha, portfólio e critérios">
-            Materiais
-          </button>
-          {!terminou && (
-            <button
-              onClick={() => setConfirmarEncerrar(true)}
-              disabled={enviando}
-              className="btn btn-secondary btn-sm"
-            >
-              Encerrar conversa
-            </button>
-          )}
-        </div>
+        <span className="chip">{MODO_AVAL_ROTULO[sessao.modoAval]}</span>
+        <button className="btn btn-primary btn-sm" disabled={!podeAvaliar} onClick={() => (sessao.fim ? avaliar() : setConfirmar(true))}>
+          {avaliando ? 'Abrindo…' : 'Encerrar e avaliar'}
+        </button>
       </div>
 
       {error && (
@@ -158,115 +212,137 @@ export default function Conversa({ user }) {
         </div>
       )}
 
-      <div className="chat-messages">
-        {mensagens.length === 0 && (
-          <div className="empty-chat" style={{ marginTop: 80 }}>
-            Você abre a conversa. {c.canalCurto === 'WhatsApp'
-              ? 'Sua primeira mensagem sai hoje às 10h.'
-              : 'Escreva como você começaria.'}
+      <div className="conversa-grade">
+        <section className={`palco ${c.canal}`}>
+          <PalcoTopo sessao={sessao} esperando={esperando} />
+          <div className="palco-msgs">
+            {vazio ? (
+              <>
+                {c.previa && <Turnos sessao={sessao} />}
+                <p className="palco-vazio">
+                  {sessao.modo === 'avatar'
+                    ? 'O vendedor-IA está pronto para abrir o contato.'
+                    : (c.inicio || (c.canal === 'whatsapp' ? 'Você manda a primeira mensagem.' : 'A conversa começa quando você falar.'))}
+                </p>
+              </>
+            ) : (
+              <Turnos sessao={sessao} bastidores={bastidores} nomeVendedor="Você" />
+            )}
+            {esperando && <div className="digitando">{quemEspera} {verbo}…</div>}
+            {falha && (
+              <div className="falha">
+                <span>{falha}</span>
+                <button className="btn btn-outline btn-sm" type="button" onClick={tentarDeNovo}>Tentar de novo</button>
+              </div>
+            )}
+            <div ref={fimRef} />
           </div>
-        )}
 
-        {mensagens.map((m, i) => {
-          const role = m.autor === 'vendedor' ? 'user' : 'assistant';
-          return (
-            <div key={i} className={`chat-message-row ${role}`}>
-              <div className="chat-message-author">{m.autor === 'vendedor' ? user.name : c.nome}</div>
-              <div className={`chat-message ${role}`}><RichText text={m.texto} /></div>
+          {sessao.modo === 'avatar' && (
+            <div className="avatar-box">
+              <span>
+                Vendedor-IA com o perfil <strong>{perfilNome}</strong>.{' '}
+                {auto ? 'Conversando.' : sessao.fim ? 'A conversa terminou.' : 'Pausado.'}
+              </span>
+              {auto && <button className="btn btn-outline btn-sm" onClick={() => { rodandoRef.current = false; }}>Pausar</button>}
+              {!auto && !sessao.fim && !falha && <button className="btn btn-primary btn-sm" onClick={rodarAvatar}>Continuar</button>}
             </div>
-          );
-        })}
+          )}
 
-        {enviando && (
-          <div className="chat-message-row assistant">
-            <div className="chat-message-author">{c.nome}</div>
-            <div className="chat-message assistant" style={{ fontStyle: 'italic', opacity: 0.7 }}>
-              <span className="loading-dots">Respondendo</span>
+          {sessao.fim && !auto ? (
+            <div className="conversa-fim-painel">
+              <span>A conversa terminou.</span>
+              <button className="btn btn-primary" onClick={avaliar} disabled={avaliando}>
+                {avaliando ? 'Abrindo…' : 'Avaliar a conversa'}
+              </button>
             </div>
-          </div>
-        )}
+          ) : sessao.modo === 'manual' && (
+            <form className="compositor" onSubmit={enviar}>
+              <textarea
+                ref={textareaRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onKeyDown}
+                placeholder={c.canal === 'whatsapp' ? 'Escreva sua mensagem' : 'Escreva o que você diria'}
+                rows={1}
+                disabled={!!esperando || !!falha}
+                aria-label="Sua mensagem"
+              />
+              <button type="submit" className="icon-btn primary" disabled={!input.trim() || !!esperando || !!falha} title="Enviar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </button>
+            </form>
+          )}
+        </section>
 
-        <div ref={fimRef} />
+        <aside className="conversa-lado">
+          {pb ? null : (
+            <p className="dica-geral">
+              Converse do seu jeito. Ninguém espera que você conheça o playbook.
+            </p>
+          )}
+          <p className="nota-ilustrativa">
+            Os preços e as regras desta simulação são ilustrativos: use os do portfólio.{' '}
+            <button type="button" className="btn btn-link" onClick={() => setDoc('portfolio')}>Abrir o portfólio</button>
+          </p>
+          <details className="lado-bloco" open>
+            <summary>Ficha do caso</summary>
+            {ficha ? <Markdown text={ficha} semTituloPrincipal /> : <span className="spinner" />}
+          </details>
+          {pb && (
+            <details className="lado-bloco" open>
+              <summary>Etapas do playbook nesta conversa</summary>
+              <ul className="etapas-lembrete">
+                {etapas.map((e) => <li key={e.id}><b>{e.nome}</b> {e.lembrete}</li>)}
+              </ul>
+              <button type="button" className="btn btn-link" onClick={() => setDoc('playbook')}>Abrir o playbook</button>
+            </details>
+          )}
+          <details className="lado-bloco">
+            <summary>Ajustes</summary>
+            {!pb && <p><button type="button" className="btn btn-link" onClick={() => setDoc('playbook')}>Abrir o playbook</button></p>}
+            {isAdmin && (
+              <label className="toggle-estado">
+                <input type="checkbox" checked={cfg.bastidores} onChange={(e) => setCfg(gravarCfg({ bastidores: e.target.checked }))} />
+                Mostrar bastidores do comprador
+              </label>
+            )}
+            <p className="lado-info">
+              {sessao.rapido ? 'Respostas rápidas ligadas nesta conversa.' : 'Modelo padrão nesta conversa.'}
+            </p>
+            <button type="button" className="btn btn-outline btn-sm" onClick={recomecar}>Recomeçar esta conversa</button>
+          </details>
+        </aside>
       </div>
 
-      {terminou ? (
-        <div className="chat-input-area session-limit-bar conversa-fim">
-          <span>A conversa terminou. Gere o relatório de desempenho.</span>
-          <button className="btn btn-primary" onClick={avaliar} disabled={avaliando}>
-            {avaliando ? 'Enviando…' : 'Avaliar conversa'}
-          </button>
-        </div>
-      ) : (
-        <div className="chat-input-area">
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Sua mensagem…  ·  Enter envia · Shift+Enter quebra linha"
-            rows={1}
-            disabled={enviando}
-          />
-          <button
-            type="button"
-            className="icon-btn primary"
-            onClick={enviar}
-            disabled={!input.trim() || enviando}
-            title="Enviar"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
-          </button>
-        </div>
-      )}
-
-      {confirmarEncerrar && (
-        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setConfirmarEncerrar(false); }}>
+      {confirmar && (
+        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setConfirmar(false); }}>
           <div className="modal" style={{ maxWidth: 460 }}>
-            <h3>Encerrar a conversa</h3>
-            <p style={{ color: 'var(--ink-soft)', fontSize: 14, marginTop: -4, marginBottom: 18, lineHeight: 1.55 }}>
-              Depois de encerrar você não manda mais mensagens. A avaliação lê a conversa como ela está.
+            <h3>Encerrar e avaliar</h3>
+            <p className="modal-sub">
+              Depois de encerrar, ninguém manda mais mensagens. A avaliação lê a conversa como ela está
+              e leva alguns minutos.
             </p>
             <div className="modal-actions">
-              <button type="button" className="btn btn-outline" onClick={() => setConfirmarEncerrar(false)}>Continuar conversando</button>
-              <button type="button" className="btn btn-primary" onClick={encerrar}>Encerrar</button>
+              <button type="button" className="btn btn-outline" onClick={() => setConfirmar(false)}>Continuar conversando</button>
+              <button type="button" className="btn btn-primary" onClick={avaliar}>Encerrar e avaliar</button>
             </div>
           </div>
         </div>
       )}
 
-      {materiais && (
-        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setMateriais(null); }}>
+      {doc && mat && (
+        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) setDoc(null); }}>
           <div className="modal materiais-modal">
-            <div className="prep-abas" role="tablist">
-              {[['ficha', 'Ficha'], ['portfolio', 'Portfólio'], ['criterios', 'Critérios']].map(([k, rotulo]) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={abaMaterial === k}
-                  className={`prep-aba ${abaMaterial === k ? 'ativa' : ''}`}
-                  onClick={() => setAbaMaterial(k)}
-                >
-                  {rotulo}
-                </button>
-              ))}
-            </div>
+            <h3 style={{ marginTop: 0 }}>{doc === 'playbook' ? 'Playbook de vendas (rascunho)' : 'Portfólio Aura Saúde'}</h3>
             <div className="materiais-corpo">
-              {abaMaterial === 'ficha' && <Markdown text={materiais.ficha} />}
-              {abaMaterial === 'portfolio' && <Markdown text={materiais.portfolio} />}
-              {abaMaterial === 'criterios' && (
-                <ol className="criterios-lista md">
-                  {materiais.criterios.map((cr) => (
-                    <li key={cr.nome}><strong className="criterio-nome">{cr.nome}.</strong> {cr.definicao}</li>
-                  ))}
-                </ol>
-              )}
+              <Markdown text={doc === 'playbook' ? mat.playbook : mat.portfolio} semTituloPrincipal />
             </div>
             <div className="modal-actions">
-              <button type="button" className="btn btn-primary" onClick={() => setMateriais(null)}>Voltar à conversa</button>
+              <button type="button" className="btn btn-primary" onClick={() => setDoc(null)}>Voltar à conversa</button>
             </div>
           </div>
         </div>

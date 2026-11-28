@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import Login from './pages/Login';
-import Compradores from './pages/Compradores';
+import Inicio from './pages/Inicio';
 import Preparacao from './pages/Preparacao';
 import Conversa from './pages/Conversa';
 import Conversas from './pages/Conversas';
-import ConversaDetalhe from './pages/ConversaDetalhe';
+import Resultado from './pages/Resultado';
+import Material from './pages/Material';
+import Bancada from './pages/Bancada';
+import Documentacao from './pages/Documentacao';
 import AdminContas from './pages/AdminContas';
 import AdminPrompts from './pages/AdminPrompts';
 import ThemeToggle from './components/ThemeToggle';
 import { api, getToken, getSavedUser, clearAuth, onSessionExpired } from './api';
 import { ICONS } from './icons';
 
-// Shell do all_OS reduzido ao treino de vendas: o login cai direto na escolha do
-// comprador. Sem trilha, modos, perfil ou qualquer coisa da clínica.
+// Shell do all_OS reduzido ao treino de vendas da Aura: o login cai direto na
+// escolha da conversa. Sem trilha, modos, perfil ou qualquer coisa da clínica.
 export default function App() {
   const [user, setUser] = useState(() => (getToken() ? getSavedUser() : null));
   const [checking, setChecking] = useState(!!getToken());
@@ -55,7 +58,12 @@ export default function App() {
   }
 
   const isAdmin = user.role === 'admin';
-  const isActive = (p) => location.pathname === p || location.pathname.startsWith(p + '/');
+  const isActive = (p) => location.pathname === p || location.pathname.startsWith(`${p}/`);
+  const NavLink = ({ to, ativo, icone, children }) => (
+    <Link to={to} className={ativo ? 'active' : ''} title={children}>
+      {icone}<span>{children}</span>
+    </Link>
+  );
 
   return (
     <div className="app-layout">
@@ -87,26 +95,23 @@ export default function App() {
       <aside className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
           <h1>all<span className="accent">_OS</span></h1>
-          <p>Treino de Vendas</p>
+          <p>Treino de vendas · Aura</p>
         </div>
 
         <nav className="sidebar-nav">
           <div className="nav-section">Treino</div>
-          <Link to="/compradores" className={isActive('/compradores') || isActive('/conversa') ? 'active' : ''} title="Compradores">
-            {ICONS.characters}<span>Compradores</span>
-          </Link>
-          <Link to="/conversas" className={isActive('/conversas') ? 'active' : ''} title={isAdmin ? 'Conversas da equipe' : 'Minhas conversas'}>
-            {ICONS.log}<span>{isAdmin ? 'Conversas da equipe' : 'Minhas conversas'}</span>
-          </Link>
+          <NavLink to="/inicio" ativo={isActive('/inicio') || isActive('/compradores') || isActive('/conversa')} icone={ICONS.characters}>Conversas de treino</NavLink>
+          <NavLink to="/conversas" ativo={isActive('/conversas')} icone={ICONS.log}>{isAdmin ? 'Histórico da equipe' : 'Meu histórico'}</NavLink>
+          <div className="nav-section">Material</div>
+          <NavLink to="/material/playbook" ativo={isActive('/material/playbook')} icone={ICONS.livro}>Playbook</NavLink>
+          <NavLink to="/material/portfolio" ativo={isActive('/material/portfolio')} icone={ICONS.pasta}>Portfólio da Aura</NavLink>
           {isAdmin && (
             <>
               <div className="nav-section">Gestão</div>
-              <Link to="/admin/prompts" className={isActive('/admin/prompts') ? 'active' : ''} title="Prompts">
-                {ICONS.evaluate}<span>Prompts</span>
-              </Link>
-              <Link to="/admin/contas" className={isActive('/admin/contas') ? 'active' : ''} title="Contas">
-                {ICONS.admin}<span>Contas</span>
-              </Link>
+              <NavLink to="/admin/bancada" ativo={isActive('/admin/bancada')} icone={ICONS.bancada}>Bancada de testes</NavLink>
+              <NavLink to="/admin/documentacao" ativo={isActive('/admin/documentacao')} icone={ICONS.docs}>Documentação</NavLink>
+              <NavLink to="/admin/prompts" ativo={isActive('/admin/prompts')} icone={ICONS.evaluate}>Prompts</NavLink>
+              <NavLink to="/admin/contas" ativo={isActive('/admin/contas')} icone={ICONS.admin}>Contas</NavLink>
             </>
           )}
         </nav>
@@ -126,16 +131,20 @@ export default function App() {
 
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<Navigate to="/compradores" replace />} />
-          <Route path="/login" element={<Navigate to="/compradores" replace />} />
-          <Route path="/compradores" element={<Compradores />} />
-          <Route path="/compradores/:id" element={<Preparacao />} />
+          <Route path="/" element={<Navigate to="/inicio" replace />} />
+          <Route path="/login" element={<Navigate to="/inicio" replace />} />
+          <Route path="/inicio" element={<Inicio user={user} />} />
+          <Route path="/compradores" element={<Navigate to="/inicio" replace />} />
+          <Route path="/compradores/:id" element={<Preparacao user={user} />} />
           <Route path="/conversa/:id" element={<Conversa user={user} />} />
           <Route path="/conversas" element={<Conversas user={user} />} />
-          <Route path="/conversas/:id" element={<ConversaDetalhe user={user} />} />
+          <Route path="/conversas/:id" element={<Resultado user={user} />} />
+          <Route path="/material/:qual" element={<Material />} />
+          {isAdmin && <Route path="/admin/bancada" element={<Bancada />} />}
+          {isAdmin && <Route path="/admin/documentacao" element={<Documentacao />} />}
           {isAdmin && <Route path="/admin/contas" element={<AdminContas user={user} />} />}
           {isAdmin && <Route path="/admin/prompts" element={<AdminPrompts />} />}
-          <Route path="*" element={<Navigate to="/compradores" replace />} />
+          <Route path="*" element={<Navigate to="/inicio" replace />} />
         </Routes>
       </main>
     </div>
