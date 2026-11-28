@@ -788,7 +788,7 @@ function visaoDaSessao(s, user) {
       ? { quem: 'V', texto: t.texto }
       : {
         quem: 'C',
-        texto: t.texto,
+        texto: vendas.semNomeNaFrente(c, t.texto),
         hora: t.hora || null,
         falas: vendas.falasDoComprador(c, t.texto),
         ...(admin ? { estado: t.estado, semEstado: !!t.semEstado } : {}),
