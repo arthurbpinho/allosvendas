@@ -2,7 +2,8 @@
 
 Simulações com IA para as equipes da Aura Saúde. A **simulação de vendas** é a primeira e a única
 aberta; onboarding, credenciamento e gestão de dados e equipe aparecem no início e no menu como
-**em produção**, sem link (a lista fica em `client/src/simulacoes.js`).
+**em produção**, sem link, assim como **Avaliar atendimento real** (a mesma avaliação sobre uma
+conversa de verdade). A lista fica em `client/src/simulacoes.js`.
 
 Na simulação de vendas, dos planos empresariais da Aura Saúde, o vendedor
 conversa com compradores simulados por IA, por ligação, videochamada ou WhatsApp, e recebe uma

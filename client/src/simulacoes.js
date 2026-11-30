@@ -1,3 +1,11 @@
+// Avaliar um atendimento real: a mesma avaliação das simulações, sobre uma
+// conversa de verdade. Em produção: aparece no início e no menu, sem link.
+export const ATENDIMENTO_REAL = {
+  nome: 'Avaliar atendimento real',
+  resumo:
+    'Suba a transcrição de uma ligação ou a conversa de WhatsApp de um atendimento de verdade e receba a mesma avaliação e o mesmo retorno escrito das simulações: o momento, o porquê e o como.',
+};
+
 // As simulações do Aura Simulações. Vendas é a primeira e a única aberta; as
 // outras aparecem como "em produção", sem link, no início e no menu.
 export const SIMULACOES = [

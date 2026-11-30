@@ -17,7 +17,7 @@ import AdminPrompts from './pages/AdminPrompts';
 import ThemeToggle from './components/ThemeToggle';
 import { api, getToken, getSavedUser, clearAuth, onSessionExpired } from './api';
 import { ICONS } from './icons';
-import { SIMULACOES } from './simulacoes';
+import { SIMULACOES, ATENDIMENTO_REAL } from './simulacoes';
 
 // Shell do Aura Simulações: o login cai na lista de simulações.
 export default function App() {
@@ -111,6 +111,9 @@ export default function App() {
           <NavLink to="/como-jogar" ativo={isActive('/como-jogar')} icone={ICONS.comoJogar}>Como jogar</NavLink>
           <NavLink to="/conversas" ativo={isActive('/conversas')} icone={ICONS.log}>{isAdmin ? 'Histórico da equipe' : 'Meu histórico'}</NavLink>
           {isAdmin && <NavLink to="/equipe" ativo={isActive('/equipe')} icone={ICONS.grafico}>Dados da equipe de vendas</NavLink>}
+          <span className="nav-em-producao" aria-disabled="true" title="Em produção">
+            {ICONS.avaliarReal}<span>{ATENDIMENTO_REAL.nome}</span>
+          </span>
           <div className="nav-section">Material</div>
           <NavLink to="/material/playbook" ativo={isActive('/material/playbook')} icone={ICONS.livro}>Playbook</NavLink>
           <NavLink to="/material/portfolio" ativo={isActive('/material/portfolio')} icone={ICONS.pasta}>Portfólio da Aura</NavLink>

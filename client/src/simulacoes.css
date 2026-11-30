@@ -221,3 +221,23 @@
 /* Início da simulação de vendas: o atalho para o Como jogar, no cabeçalho. */
 .page-hero p.hero-link { margin-top: 14px; font-size: 14.5px; }
 .page-hero p.hero-link a { color: var(--aura); font-weight: 700; }
+
+/* Avaliar atendimento real: em produção, em destaque logo abaixo de vendas. */
+.sim-real {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: center;
+  margin-top: 16px; padding: 22px 26px; border-radius: var(--radius-lg); cursor: not-allowed; user-select: none;
+  background: var(--surface-2); border: 1.5px dashed var(--aura);
+}
+.sim-real-icone {
+  display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--mint); color: var(--aura-ink); border: 1px solid var(--mint-2);
+}
+.sim-real-icone svg { width: 26px; height: 26px; }
+.sim-real .sim-status { margin-bottom: 8px; }
+.sim-real h3 { margin: 0 0 6px; font-size: 20px; font-weight: 800; }
+.sim-real p { margin: 0; color: var(--ink-soft); line-height: 1.6; max-width: 660px; font-size: 14.5px; }
+.sim-real-botao { opacity: 0.45; pointer-events: none; min-width: 250px; justify-content: center; }
+@media (max-width: 768px) {
+  .sim-real { grid-template-columns: 1fr; padding: 20px 18px; }
+  .sim-real-botao { min-width: 0; }
+}

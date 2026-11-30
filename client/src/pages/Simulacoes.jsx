@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SIMULACOES } from '../simulacoes';
+import { SIMULACOES, ATENDIMENTO_REAL } from '../simulacoes';
 import { ICONS } from '../icons';
 
 // Início do Aura Simulações: as simulações disponíveis e as que estão em produção.
@@ -34,6 +34,16 @@ export default function Simulacoes({ user }) {
             <Link to="/equipe" className="btn btn-outline">{ICONS.grafico} Dados da equipe de vendas</Link>
           )}
         </div>
+      </article>
+
+      <article className="sim-real" aria-disabled="true">
+        <div className="sim-real-icone" aria-hidden="true">{ICONS.avaliarReal}</div>
+        <div>
+          <div className="sim-status em-producao">{ICONS.emProducao} Em produção</div>
+          <h3>{ATENDIMENTO_REAL.nome}</h3>
+          <p>{ATENDIMENTO_REAL.resumo}</p>
+        </div>
+        <span className="btn btn-outline sim-real-botao" aria-hidden="true">Enviar atendimento</span>
       </article>
 
       <div className="secao-titulo">
