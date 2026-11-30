@@ -55,7 +55,7 @@ export default function Preparacao() {
         <div className="prep-titulo">
           <span className="comprador-avatar grande" aria-hidden="true">{iniciais(comprador)}</span>
           <div>
-            <p className="funil-rotulo" style={{ margin: 0 }}><strong>{comprador.tipoRotulo}</strong>, {comprador.situacao}</p>
+            <p className="funil-rotulo"><strong>{comprador.tipoRotulo}</strong> <span>· {comprador.situacao}</span></p>
             <h2>{comprador.nome}</h2>
             <p style={{ margin: 0 }}>{comprador.empresa}</p>
             <div className="comprador-tags">

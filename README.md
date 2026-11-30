@@ -1,6 +1,6 @@
-# all_OS · Treino de Vendas Aura
+# Aura Vendas · Treino comercial
 
-Treino de vendas dos planos empresariais da Aura Saúde, sobre a base do all_OS. O vendedor
+Treino de vendas dos planos empresariais da Aura Saúde. O vendedor
 conversa com compradores simulados por IA, por ligação, videochamada ou WhatsApp, e recebe uma
 avaliação da venda e um retorno escrito que aponta o momento, o porquê e o como.
 
@@ -45,6 +45,15 @@ da raiz (reconhecidos pelo nome, como `no-criterio-v9.md`) e os de `.prompts/com
 arquivo semeado é trocado quando aparece outra versão em `.prompts/`; o que o gestor subiu pelo
 painel nunca é sobrescrito.
 
+## Identidade visual
+
+A identidade segue a apresentação institucional da Aura Saúde (2026): verde profundo `#062f2e`,
+teal `#0b5f5c`, o ciano do logo `#0abab5` e mentas (`#e6f8f8`, `#d5ecea`), em Nunito Sans. Os
+tokens ficam no topo de `client/src/index.css` (claro e escuro); as telas do treino, em
+`client/src/vendas.css`, usam só esses tokens. O logo está em `client/public/brand/`
+(`aura-saude.png` para fundo claro, `aura-saude-negativo.png` para fundo escuro), e os ícones
+do app (`icon-*.png`, `favicon.png`, `apple-touch-icon.png`) saem dele.
+
 ## Rodar localmente
 
 ```bash
@@ -81,7 +90,7 @@ Entre com `admin` e a senha de `ADMIN_INITIAL_PASSWORD`. Sem `OPENAI_API_KEY`, o
 4. Entre como `admin` e suba o pacote completo e os compradores em *Gestão → Prompts*.
 
 **Uma instância só.** O controle de concorrência dos arquivos JSON é em memória, como no all_OS.
-Não aumente as réplicas. Conversas da versão anterior (Allos v4.2) continuam no histórico, só para
+Não aumente as réplicas. Conversas da versão anterior (v4.2) continuam no histórico, só para
 consulta.
 
 ## Como o motor segue o brief v9

@@ -47,17 +47,18 @@ export default function Inicio({ user }) {
 
   return (
     <div>
-      <div className="page-header">
-        <div className="eyebrow">Treino de vendas · Aura Saúde</div>
-        <h2>Escolha a <span className="accent">conversa</span></h2>
-        <p>
-          Planos empresariais da Aura Saúde. Três conversas que o time comercial tem de verdade, em
-          três momentos da vida de um cliente: a ligação que ninguém pediu, a reunião de decisão e a
-          renovação com reajuste. Converse do seu jeito. No fim, você recebe uma avaliação da venda e
-          um retorno escrito.
-        </p>
-        <div className="ornament" />
-      </div>
+      <section className="page-hero anel-aura">
+        <div className="page-hero-texto">
+          <div className="eyebrow">Treino de vendas · Aura Saúde</div>
+          <h2>Escolha a <span className="accent">conversa</span></h2>
+          <p>
+            Planos empresariais da Aura Saúde. Três conversas que o time comercial tem de verdade, em
+            três momentos da vida de um cliente: a ligação que ninguém pediu, a reunião de decisão e a
+            renovação com reajuste. Converse do seu jeito. No fim, você recebe uma avaliação da venda e
+            um retorno escrito.
+          </p>
+        </div>
+      </section>
 
       {error && <div className="alert error">{error}</div>}
 
@@ -109,25 +110,38 @@ export default function Inicio({ user }) {
           Nenhum comprador cadastrado ainda. O gestor sobe os compradores em Gestão → Prompts.
         </div>
       ) : (
-        <div className="funil">
-          {(compradores || []).map((c) => (
-            <article key={c.id} className="funil-etapa">
-              <div className="funil-ponto" aria-hidden="true" />
-              <p className="funil-rotulo"><strong>{c.tipoRotulo}</strong>, {c.situacao}</p>
-              <h3 className="funil-nome">{c.nome}</h3>
-              <p className="funil-empresa">{c.empresa}</p>
-              <p className="funil-resumo">{c.resumo}</p>
-              <div className="funil-canal">{ICONE_CANAL[c.canal]}<span>{c.canalNome}, {c.duracao}</span></div>
-              <p className="funil-dificuldade">Dificuldade: <b>{c.dificuldade}</b></p>
-              <div className="funil-acoes">
-                <button className="btn btn-primary" disabled={!prontos.conversa} onClick={() => navigate(`/compradores/${c.id}`)}>Conversar</button>
-                <button className="btn btn-outline" disabled={!prontos.avatar} onClick={() => { setAssistir(c); setPerfil('intuitivo'); }}>
-                  Assistir um vendedor-IA
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+        <>
+          <div className="secao-titulo">
+            <h3>Os compradores</h3>
+            <span>um por momento do cliente</span>
+          </div>
+          <div className="funil">
+            {(compradores || []).map((c, i) => (
+              <article key={c.id} className="funil-etapa">
+                <header className="funil-cabeca">
+                  <span className="funil-icone" aria-hidden="true">{ICONE_CANAL[c.canal]}</span>
+                  <span className="funil-num">{String(i + 1).padStart(2, '0')}</span>
+                </header>
+                <div className="funil-corpo">
+                  <p className="funil-rotulo"><strong>{c.tipoRotulo}</strong> <span>· {c.situacao}</span></p>
+                  <h3 className="funil-nome">{c.nome}</h3>
+                  <p className="funil-empresa">{c.empresa}</p>
+                  <p className="funil-resumo">{c.resumo}</p>
+                  <dl className="funil-meta">
+                    <div><dt>Canal</dt><dd>{c.canalNome}, {c.duracao}</dd></div>
+                    <div><dt>Dificuldade</dt><dd>{c.dificuldade}</dd></div>
+                  </dl>
+                  <div className="funil-acoes">
+                    <button className="btn btn-primary" disabled={!prontos.conversa} onClick={() => navigate(`/compradores/${c.id}`)}>Conversar</button>
+                    <button className="btn btn-outline" disabled={!prontos.avatar} onClick={() => { setAssistir(c); setPerfil('intuitivo'); }}>
+                      Assistir vendedor-IA
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       {assistir && mat && (

@@ -236,7 +236,7 @@ export default function Resultado({ user }) {
 
       {pronto && (
         <>
-          <div className="placar">
+          <div className="placar anel-aura">
             <div className="nota-final">{nota}<small>de 100</small></div>
             <div className="parciais">
               {modoPb ? (

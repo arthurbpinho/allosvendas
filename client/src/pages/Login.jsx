@@ -24,42 +24,56 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login-container">
-      <div className="login-card">
-        <div className="login-eyebrow">Aura Saúde</div>
-        <h1>all<span className="accent">_OS</span></h1>
-        <p className="subtitle">treino de vendas dos planos empresariais da Aura</p>
-        <div className="login-ornament" />
+      <section className="login-marca">
+        <img src="/brand/aura-saude-negativo.png" alt="Aura Saúde" />
+        <div className="login-marca-texto">
+          <div className="login-eyebrow">Treino comercial · planos empresariais</div>
+          <h1>Aura Vendas</h1>
+          <p className="login-slogan">Saúde de qualidade, pertinho de você.</p>
+          <p className="login-desc">
+            Converse com compradores simulados por IA, por ligação, videochamada ou WhatsApp, e receba
+            uma avaliação da venda e um retorno escrito.
+          </p>
+        </div>
+        <div className="login-rodape">Aura Saúde · uso interno</div>
+      </section>
 
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="username">Usuário</label>
-            <input
-              id="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              autoComplete="username"
-              autoCapitalize="none"
-              required
-            />
-          </div>
-          <div>
-            <label htmlFor="password">Senha</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </div>
+      <div className="login-form-lado">
+        <div className="login-card">
+          <h2>Entrar</h2>
+          <p className="subtitle">Use o acesso que o seu gestor criou.</p>
 
-          {error && <div className="alert error">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="username">Usuário</label>
+              <input
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                autoCapitalize="none"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="password">Senha</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Entrando…' : 'Entrar'}
-          </button>
-        </form>
+            {error && <div className="alert error">{error}</div>}
+
+            <button type="submit" className="btn btn-primary" disabled={loading}>
+              {loading ? 'Entrando…' : 'Entrar'}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
   "name": "aura-vendas",
   "version": "1.0.0",
   "private": true,
-  "description": "all_OS · Treino de Vendas Aura (planos empresariais da Aura Saúde)",
+  "description": "Aura Vendas · Treino comercial dos planos empresariais da Aura Saúde",
   "scripts": {
     "server": "node server/index.js",
     "client": "cd client && npx vite --host",

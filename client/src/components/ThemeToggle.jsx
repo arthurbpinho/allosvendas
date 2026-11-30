@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
 
 
-const THEME_KEY = 'allos_theme';
-const META_DARK = '#15181b';   // = --cream do modo escuro
-const META_LIGHT = '#14564E';  // = theme-color original (marrs-deep)
+const THEME_KEY = 'aura_theme';
+const THEME_KEY_ANTIGA = 'allos_theme'; // nome da versão anterior: ainda é lido
+const META_DARK = '#021514';   // = --chapter do modo escuro
+const META_LIGHT = '#062f2e';  // = verde profundo da marca
 
 function getInitialTheme() {
   const applied = document.documentElement.getAttribute('data-theme');
   if (applied === 'dark') return 'dark';
   try {
-    if (localStorage.getItem(THEME_KEY) === 'dark') return 'dark';
+    const salvo = localStorage.getItem(THEME_KEY) || localStorage.getItem(THEME_KEY_ANTIGA);
+    if (salvo === 'dark') return 'dark';
   } catch { /* localStorage indisponível */ }
   return 'light';
 }
