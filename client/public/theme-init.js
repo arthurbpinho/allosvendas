@@ -7,7 +7,8 @@
 // render.
 (function () {
   try {
-    if (localStorage.getItem('allos_theme') === 'dark') {
+    var salvo = localStorage.getItem('aura_theme') || localStorage.getItem('allos_theme');
+    if (salvo === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
     }
   } catch (e) { /* localStorage indisponível */ }

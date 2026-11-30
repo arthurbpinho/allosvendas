@@ -15,8 +15,7 @@ import ThemeToggle from './components/ThemeToggle';
 import { api, getToken, getSavedUser, clearAuth, onSessionExpired } from './api';
 import { ICONS } from './icons';
 
-// Shell do all_OS reduzido ao treino de vendas da Aura: o login cai direto na
-// escolha da conversa. Sem trilha, modos, perfil ou qualquer coisa da clínica.
+// Shell do Aura Vendas: o login cai direto na escolha da conversa.
 export default function App() {
   const [user, setUser] = useState(() => (getToken() ? getSavedUser() : null));
   const [checking, setChecking] = useState(!!getToken());
@@ -45,7 +44,7 @@ export default function App() {
   }
 
   if (checking) {
-    return <div style={{ padding: 40, textAlign: 'center' }}><span className="spinner" /></div>;
+    return <div style={{ padding: 60, textAlign: 'center' }}><span className="spinner" /></div>;
   }
 
   if (!user) {
@@ -80,9 +79,9 @@ export default function App() {
             <line x1="3" y1="18" x2="21" y2="18" />
           </svg>
         </button>
-        <div className="mobile-topbar-logo">all<span className="accent">_OS</span></div>
-        <div className="topbar-actions">
-          <ThemeToggle />
+        <div className="mobile-topbar-logo">
+          <img src="/brand/aura-saude-negativo.png" alt="" />
+          <span>Aura Vendas</span>
         </div>
       </header>
 
@@ -94,8 +93,11 @@ export default function App() {
 
       <aside className={`sidebar ${mobileNavOpen ? 'open' : ''}`}>
         <div className="sidebar-logo">
-          <h1>all<span className="accent">_OS</span></h1>
-          <p>Treino de vendas · Aura</p>
+          <img src="/brand/aura-saude-negativo.png" alt="Aura Saúde" />
+          <div className="marca-nome">
+            <b>Aura Vendas</b>
+            <span>Treino comercial</span>
+          </div>
         </div>
 
         <nav className="sidebar-nav">
@@ -123,10 +125,12 @@ export default function App() {
               <div className="profile-mini-role">{isAdmin ? 'Gestor' : 'Vendedor'}</div>
             </div>
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={sair} title="Sair">
+          <ThemeToggle />
+          <button className="btn btn-ghost btn-sm" onClick={sair} title="Sair" aria-label="Sair">
             {ICONS.exit}
           </button>
         </div>
+        <div className="sidebar-rodape">Aura Saúde · uso interno</div>
       </aside>
 
       <main className="main-content">
