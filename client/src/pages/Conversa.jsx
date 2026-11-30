@@ -4,6 +4,46 @@ import { api } from '../api';
 import Markdown from '../components/Markdown';
 import { Turnos, PalcoTopo, lerCfg, gravarCfg, MODO_AVAL_ROTULO } from '../treino';
 
+// Como jogar: o que reparar em cada fase da demonstração. A fase é estimada
+// pelo andamento da conversa (trocas feitas sobre o máximo do caso).
+const FASES_DEMO = [
+  { id: 'abertura', nome: 'Abertura', texto: 'Repare como o vendedor se apresenta e diz, em poucas linhas, por que está falando com essa pessoa agora.' },
+  { id: 'descoberta', nome: 'Descoberta', texto: 'Antes de oferecer, ele pergunta: a situação, o que motiva a compra, os prazos e quem decide.' },
+  { id: 'recomendacao', nome: 'Recomendação', texto: 'A oferta vem amarrada ao que o comprador contou, com os planos e preços do portfólio.' },
+  { id: 'objecoes', nome: 'Objeções', texto: 'Quando o comprador resiste, ele nomeia a dúvida e propõe um caminho, sem empurrar nem prometer o que não pode.' },
+  { id: 'fechamento', nome: 'Fechamento', texto: 'A conversa termina num compromisso concreto: o quê, quem e quando.' },
+  { id: 'avaliacao', nome: 'Avaliação', texto: 'Com a conversa encerrada, clique em “Avaliar a conversa”: é a mesma avaliação que você recebe quando joga.' },
+];
+
+function faseDaDemo(sessao) {
+  if (sessao.fim) return 'avaliacao';
+  const r = sessao.trocas / Math.max(1, sessao.comprador.maxTrocas || 10);
+  if (sessao.trocas <= 1 || r < 0.15) return 'abertura';
+  if (r < 0.4) return 'descoberta';
+  if (r < 0.6) return 'recomendacao';
+  if (r < 0.8) return 'objecoes';
+  return 'fechamento';
+}
+
+function GuiaDaDemo({ sessao }) {
+  const atual = faseDaDemo(sessao);
+  const iAtual = FASES_DEMO.findIndex((f) => f.id === atual);
+  return (
+    <details className="lado-bloco guia-demo" open>
+      <summary>Como jogar: o que reparar</summary>
+      <ol className="guia-fases">
+        {FASES_DEMO.map((f, i) => (
+          <li key={f.id} className={i === iAtual ? 'atual' : i < iAtual ? 'feita' : ''} aria-current={i === iAtual ? 'step' : undefined}>
+            <b>{f.nome}</b>
+            {i === iAtual && <p>{f.texto}</p>}
+          </li>
+        ))}
+      </ol>
+      <p className="lado-info">As fases são uma referência: uma boa conversa não segue o relógio.</p>
+    </details>
+  );
+}
+
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 const toque = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
@@ -163,7 +203,7 @@ export default function Conversa({ user }) {
     rodandoRef.current = false;
     try {
       const nova = await api.iniciarSessao({
-        compradorId: s.comprador.id, modo: s.modo, perfil: s.perfil?.id, modoAval: s.modoAval, rapido: cfg.rapido,
+        compradorId: s.comprador.id, modo: s.modo, perfil: s.perfil?.id, modoAval: s.modoAval, rapido: cfg.rapido, demo: !!s.demo,
       });
       navigate(`/conversa/${nova.id}`);
     } catch (e) {
@@ -191,14 +231,15 @@ export default function Conversa({ user }) {
   return (
     <div className="conversa-pagina">
       <div className="conversa-cabeca">
-        <button onClick={() => { rodandoRef.current = false; navigate('/inicio'); }} className="btn btn-outline btn-sm">
+        <button onClick={() => { rodandoRef.current = false; navigate(sessao.demo ? '/como-jogar' : '/inicio'); }} className="btn btn-outline btn-sm">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
-          Início
+          {sessao.demo ? 'Como jogar' : 'Início'}
         </button>
         <div className="conversa-titulo">
           <h3>{c.nome}</h3>
           <div className="conversa-sub">{c.empresa} · {c.tipoRotulo}, {c.situacao}</div>
         </div>
+        {sessao.demo && <span className="chip chip-demo">Demonstração</span>}
         <span className="chip">{MODO_AVAL_ROTULO[sessao.modoAval]}</span>
         <button className="btn btn-primary btn-sm" disabled={!podeAvaliar} onClick={() => (sessao.fim ? avaliar() : setConfirmar(true))}>
           {avaliando ? 'Abrindo…' : 'Encerrar e avaliar'}
@@ -241,7 +282,9 @@ export default function Conversa({ user }) {
           {sessao.modo === 'avatar' && (
             <div className="avatar-box">
               <span>
-                Vendedor-IA com o perfil <strong>{perfilNome}</strong>.{' '}
+                {sessao.demo
+                  ? <>Demonstração: o vendedor-IA <strong>{perfilNome}</strong> joga no seu lugar.{' '}</>
+                  : <>Vendedor-IA com o perfil <strong>{perfilNome}</strong>.{' '}</>}
                 {auto ? 'Conversando.' : sessao.fim ? 'A conversa terminou.' : 'Pausado.'}
               </span>
               {auto && <button className="btn btn-outline btn-sm" onClick={() => { rodandoRef.current = false; }}>Pausar</button>}
@@ -279,7 +322,8 @@ export default function Conversa({ user }) {
         </section>
 
         <aside className="conversa-lado">
-          {pb ? null : (
+          {sessao.demo && <GuiaDaDemo sessao={sessao} />}
+          {pb || sessao.demo ? null : (
             <p className="dica-geral">
               Converse do seu jeito. Ninguém espera que você conheça o playbook.
             </p>

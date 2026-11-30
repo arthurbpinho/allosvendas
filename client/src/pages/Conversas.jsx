@@ -74,7 +74,7 @@ export default function Conversas({ user }) {
                   <td>{dataHora(s.iniciadaEm)}</td>
                   {isAdmin && <td>{s.vendedor}</td>}
                   <td>{s.compradorNome}{s.tipo ? <div className="prompt-enviado">{s.tipo}{s.canalNome ? `, ${s.canalNome}` : ''}</div> : null}</td>
-                  <td>{s.legado ? 'versão anterior' : s.perfil ? `vendedor-IA ${s.perfil.nome.toLowerCase()}` : 'conversa própria'}</td>
+                  <td>{s.legado ? 'versão anterior' : s.demo ? 'demonstração (como jogar)' : s.perfil ? `vendedor-IA ${s.perfil.nome.toLowerCase()}` : 'conversa própria'}</td>
                   <td>{s.modoAval ? MODO_AVAL_ROTULO[s.modoAval] : '—'}</td>
                   <td>{s.trocas}</td>
                   <td>{STATUS_ROTULO[s.status] || s.status}{s.aviso ? <span className="chip chip-aviso" title="A avaliação registrou um aviso de credibilidade">aviso</span> : null}</td>

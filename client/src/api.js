@@ -109,6 +109,8 @@ export const api = {
   documentacao: () => request('/admin/documentacao'),
   pacote: () => request('/admin/documentacao/pacote'),
 
+  equipe: (exemplo = false) => request(`/admin/equipe${exemplo ? '?exemplo=1' : ''}`),
+
   bancada: () => request('/admin/bancada'),
   rodarBancada: (cfg) => post('/admin/bancada', cfg),
   pararBancada: () => post('/admin/bancada/parar'),

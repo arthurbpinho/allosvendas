@@ -49,7 +49,7 @@ export default function Inicio({ user }) {
     <div>
       <section className="page-hero anel-aura">
         <div className="page-hero-texto">
-          <div className="eyebrow">Treino de vendas · Aura Saúde</div>
+          <div className="eyebrow">Aura Simulações · simulação de vendas</div>
           <h2>Escolha a <span className="accent">conversa</span></h2>
           <p>
             Planos empresariais da Aura Saúde. Três conversas que o time comercial tem de verdade, em
@@ -57,6 +57,7 @@ export default function Inicio({ user }) {
             renovação com reajuste. Converse do seu jeito. No fim, você recebe uma avaliação da venda e
             um retorno escrito.
           </p>
+          <p className="hero-link">Primeira vez? <Link to="/como-jogar">Veja como jogar</Link>, com uma demonstração feita pela IA.</p>
         </div>
       </section>
 
