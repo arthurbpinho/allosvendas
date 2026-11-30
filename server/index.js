@@ -12,6 +12,7 @@ const { DATA_DIR } = require('./paths');
 const errorLog = require('./error-log');
 const vendas = require('./vendas');
 const motor = require('./motor');
+const equipe = require('./equipe');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -777,6 +778,7 @@ function visaoDaSessao(s, user) {
     modoAval: s.modoAval,
     rapido: !!s.rapido,
     bancada: !!s.bancada,
+    demo: !!s.demo,
     status: s.status,
     fim: !!s.fim,
     trocas: vendas.trocasDe(s.turnos),
@@ -818,6 +820,7 @@ function resumoDaSessao(s, nomes) {
     canalNome: vendas.CANAL_NOME[s.caso.canal],
     modo: s.modo,
     perfil: perfilVisivel(s),
+    demo: !!s.demo,
     modoAval: A.modo || s.modoAval,
     status: s.status,
     trocas: vendas.trocasDe(s.turnos),
@@ -831,7 +834,7 @@ function resumoDaSessao(s, nomes) {
 
 const MSG_SEM_PROMPTS = 'O treino ainda não está configurado: o gestor precisa subir os prompts em Gestão → Prompts.';
 
-function novaSessao({ userId, comprador, modo, perfil, modoAval, rapido, bancada = null }) {
+function novaSessao({ userId, comprador, modo, perfil, modoAval, rapido, bancada = null, demo = false }) {
   return {
     id: `venda-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`,
     versao: vendas.VERSAO,
@@ -843,6 +846,7 @@ function novaSessao({ userId, comprador, modo, perfil, modoAval, rapido, bancada
     modoAval,
     rapido: !!rapido,
     bancada,
+    demo: modo === 'avatar' && !!demo,
     status: 'em_andamento',
     fim: false,
     turnos: [],
@@ -869,7 +873,12 @@ app.post('/api/sessoes', auth, async (req, res) => {
   if (modoAval === 'playbook' && promptsFaltando('playbook', P).length) {
     return res.status(503).json({ error: 'A avaliação pelo playbook ainda não está configurada. Use a avaliação geral.' });
   }
-  const s = novaSessao({ userId: req.user.id, comprador: c, modo, perfil, modoAval, rapido: !!req.body?.rapido });
+  // Como jogar: a demonstração é o vendedor-IA exemplar, com o modelo padrão
+  // (o mesmo do comprador), nunca com as respostas rápidas.
+  const demo = modo === 'avatar' && req.body?.demo === true;
+  const s = novaSessao({
+    userId: req.user.id, comprador: c, modo, perfil: demo ? 'exemplar' : perfil, modoAval, rapido: demo ? false : !!req.body?.rapido, demo,
+  });
   await gravarNovaSessao(s);
   res.status(201).json(visaoDaSessao(s, req.user));
 });
@@ -1392,6 +1401,22 @@ app.get('/api/admin/bancada/relatorio', auth, soAdmin, (req, res) => {
   });
   res.json({ nome: `bancada-vendas-${stamp}.md`, texto: t });
 });
+// ===========================================================================
+// Dados da equipe de vendas (gestor)
+// ===========================================================================
+
+// Notas, critérios e um comentário por vendedor, das conversas próprias
+// avaliadas. Com ?exemplo=1, uma equipe fictícia no mesmo formato.
+app.get('/api/admin/equipe', auth, soAdmin, (req, res) => {
+  if (req.query.exemplo === '1') {
+    const P = lerPrompts();
+    let compradores = [];
+    try { compradores = listarCompradores().map(({ id, nome, tipo }) => ({ id, nome, tipo })); } catch {}
+    return res.json({ exemplo: true, ...equipe.exemploDaEquipe({ versao: vendas.VERSAO, criterios: P.criterios_, compradores }) });
+  }
+  const usuarios = readJSON(USERS).map(({ id, name, role }) => ({ id, name, role }));
+  res.json({ exemplo: false, ...equipe.painelDaEquipe({ sessoes: lerSessoes(), usuarios, versao: vendas.VERSAO }) });
+});
 
 // --- Front-end (build do Vite) ---
 const clientDist = path.join(__dirname, '..', 'client', 'dist');
@@ -1403,7 +1428,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Rota não encontrad
 
 const PORT = process.env.PORT || 3001;
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`Treino de Vendas Aura rodando na porta ${PORT}`));
+  app.listen(PORT, () => console.log(`Aura Simulações rodando na porta ${PORT}`));
 }
 
 module.exports = {

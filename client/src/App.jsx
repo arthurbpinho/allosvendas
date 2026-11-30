@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom';
 import Login from './pages/Login';
+import Simulacoes from './pages/Simulacoes';
 import Inicio from './pages/Inicio';
+import ComoJogar from './pages/ComoJogar';
+import Equipe from './pages/Equipe';
 import Preparacao from './pages/Preparacao';
 import Conversa from './pages/Conversa';
 import Conversas from './pages/Conversas';
@@ -14,8 +17,9 @@ import AdminPrompts from './pages/AdminPrompts';
 import ThemeToggle from './components/ThemeToggle';
 import { api, getToken, getSavedUser, clearAuth, onSessionExpired } from './api';
 import { ICONS } from './icons';
+import { SIMULACOES } from './simulacoes';
 
-// Shell do Aura Vendas: o login cai direto na escolha da conversa.
+// Shell do Aura Simulações: o login cai na lista de simulações.
 export default function App() {
   const [user, setUser] = useState(() => (getToken() ? getSavedUser() : null));
   const [checking, setChecking] = useState(!!getToken());
@@ -81,7 +85,7 @@ export default function App() {
         </button>
         <div className="mobile-topbar-logo">
           <img src="/brand/aura-saude-negativo.png" alt="" />
-          <span>Aura Vendas</span>
+          <span>Aura Simulações</span>
         </div>
       </header>
 
@@ -95,18 +99,27 @@ export default function App() {
         <div className="sidebar-logo">
           <img src="/brand/aura-saude-negativo.png" alt="Aura Saúde" />
           <div className="marca-nome">
-            <b>Aura Vendas</b>
-            <span>Treino comercial</span>
+            <b>Aura Simulações</b>
+            <span>Simulações com IA</span>
           </div>
         </div>
 
         <nav className="sidebar-nav">
-          <div className="nav-section">Treino</div>
-          <NavLink to="/inicio" ativo={isActive('/inicio') || isActive('/compradores') || isActive('/conversa')} icone={ICONS.characters}>Conversas de treino</NavLink>
+          <NavLink to="/simulacoes" ativo={isActive('/simulacoes')} icone={ICONS.simulacoes}>Todas as simulações</NavLink>
+          <div className="nav-section">Simulação de vendas</div>
+          <NavLink to="/inicio" ativo={isActive('/inicio') || isActive('/compradores') || isActive('/conversa')} icone={ICONS.characters}>Conversas</NavLink>
+          <NavLink to="/como-jogar" ativo={isActive('/como-jogar')} icone={ICONS.comoJogar}>Como jogar</NavLink>
           <NavLink to="/conversas" ativo={isActive('/conversas')} icone={ICONS.log}>{isAdmin ? 'Histórico da equipe' : 'Meu histórico'}</NavLink>
+          {isAdmin && <NavLink to="/equipe" ativo={isActive('/equipe')} icone={ICONS.grafico}>Dados da equipe de vendas</NavLink>}
           <div className="nav-section">Material</div>
           <NavLink to="/material/playbook" ativo={isActive('/material/playbook')} icone={ICONS.livro}>Playbook</NavLink>
           <NavLink to="/material/portfolio" ativo={isActive('/material/portfolio')} icone={ICONS.pasta}>Portfólio da Aura</NavLink>
+          <div className="nav-section">Em produção</div>
+          {SIMULACOES.filter((s) => s.status === 'em_producao').map((s) => (
+            <span key={s.id} className="nav-em-producao" aria-disabled="true" title="Em produção">
+              {ICONS.emProducao}<span>{s.curto}</span>
+            </span>
+          ))}
           {isAdmin && (
             <>
               <div className="nav-section">Gestão</div>
@@ -135,20 +148,23 @@ export default function App() {
 
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<Navigate to="/inicio" replace />} />
-          <Route path="/login" element={<Navigate to="/inicio" replace />} />
+          <Route path="/" element={<Navigate to="/simulacoes" replace />} />
+          <Route path="/login" element={<Navigate to="/simulacoes" replace />} />
+          <Route path="/simulacoes" element={<Simulacoes user={user} />} />
           <Route path="/inicio" element={<Inicio user={user} />} />
+          <Route path="/como-jogar" element={<ComoJogar />} />
           <Route path="/compradores" element={<Navigate to="/inicio" replace />} />
           <Route path="/compradores/:id" element={<Preparacao user={user} />} />
           <Route path="/conversa/:id" element={<Conversa user={user} />} />
           <Route path="/conversas" element={<Conversas user={user} />} />
           <Route path="/conversas/:id" element={<Resultado user={user} />} />
           <Route path="/material/:qual" element={<Material />} />
+          {isAdmin && <Route path="/equipe" element={<Equipe />} />}
           {isAdmin && <Route path="/admin/bancada" element={<Bancada />} />}
           {isAdmin && <Route path="/admin/documentacao" element={<Documentacao />} />}
           {isAdmin && <Route path="/admin/contas" element={<AdminContas user={user} />} />}
           {isAdmin && <Route path="/admin/prompts" element={<AdminPrompts />} />}
-          <Route path="*" element={<Navigate to="/inicio" replace />} />
+          <Route path="*" element={<Navigate to="/simulacoes" replace />} />
         </Routes>
       </main>
     </div>

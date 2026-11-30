@@ -1,7 +1,7 @@
 {
-  "name": "Aura Vendas · Treino comercial",
-  "short_name": "Aura Vendas",
-  "description": "Treino de vendas dos planos empresariais da Aura Saúde, com compradores simulados por IA.",
+  "name": "Aura Simulações",
+  "short_name": "Aura Simulações",
+  "description": "Simulações com IA para as equipes da Aura Saúde, começando pela de vendas.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

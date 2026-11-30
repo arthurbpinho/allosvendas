@@ -27,12 +27,12 @@ export default function Login({ onLogin }) {
       <section className="login-marca">
         <img src="/brand/aura-saude-negativo.png" alt="Aura Saúde" />
         <div className="login-marca-texto">
-          <div className="login-eyebrow">Treino comercial · planos empresariais</div>
-          <h1>Aura Vendas</h1>
+          <div className="login-eyebrow">Simulações com IA · Aura Saúde</div>
+          <h1>Aura Simulações</h1>
           <p className="login-slogan">Saúde de qualidade, pertinho de você.</p>
           <p className="login-desc">
-            Converse com compradores simulados por IA, por ligação, videochamada ou WhatsApp, e receba
-            uma avaliação da venda e um retorno escrito.
+            Viva situações reais do dia a dia da Aura com pessoas simuladas por IA e receba uma avaliação
+            e um retorno escrito. A primeira simulação é a de vendas; as próximas estão em produção.
           </p>
         </div>
         <div className="login-rodape">Aura Saúde · uso interno</div>

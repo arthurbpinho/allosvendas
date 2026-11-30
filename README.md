@@ -1,6 +1,10 @@
-# Aura Vendas · Treino comercial
+# Aura Simulações
 
-Treino de vendas dos planos empresariais da Aura Saúde. O vendedor
+Simulações com IA para as equipes da Aura Saúde. A **simulação de vendas** é a primeira e a única
+aberta; onboarding, credenciamento e gestão de dados e equipe aparecem no início e no menu como
+**em produção**, sem link (a lista fica em `client/src/simulacoes.js`).
+
+Na simulação de vendas, dos planos empresariais da Aura Saúde, o vendedor
 conversa com compradores simulados por IA, por ligação, videochamada ou WhatsApp, e recebe uma
 avaliação da venda e um retorno escrito que aponta o momento, o porquê e o como.
 
@@ -19,6 +23,14 @@ normativos: o motor se adapta a eles, e não o contrário.
 - **Aviso de credibilidade:** afirmações que o portfólio não sustenta aparecem no topo do
   resultado, sem mudar a nota.
 - **Vendedor-IA** com seis perfis, para assistir uma conversa sem digitar.
+- **Como jogar:** os cinco passos, o que conta na nota e uma demonstração: o vendedor-IA
+  Exemplar, com o modelo padrão (o mesmo do comprador, nunca as respostas rápidas), conversa no
+  lugar do vendedor, com um guia do que reparar em cada fase. A sessão fica marcada `demo`.
+- **Dados da equipe de vendas** (gestor): média por vendedor, critérios da equipe, mapa de
+  critérios por vendedor e um cartão por pessoa com a evolução, os critérios e um comentário
+  (resumo, pontos fortes, a desenvolver e o foco do próximo treino), escrito a partir dos números
+  em `server/equipe.js`, sem chamar a IA. Contam só as conversas próprias avaliadas (nem vendedor-IA,
+  nem demonstração, nem bancada). Sem dados, “Ver um exemplo” mostra uma equipe fictícia.
 - **Bancada de testes** (gestor): conversas inteiras do vendedor-IA, avaliadas e resumidas por
   combinação de comprador e perfil, com relatório em .md e .json.
 - **Material:** playbook e portfólio da Aura sempre à mão. **Documentação** (gestor): leia-me,
@@ -115,8 +127,9 @@ consulta.
 server/index.js        rotas, auth, prompts no volume, sessões, avaliação, bancada
 server/vendas.js       regras do treino (funções puras)
 server/motor.js        chamadas à IA de cada papel
-client/src/pages/      Login, Inicio, Preparacao, Conversa, Resultado, Conversas, Material,
-                       Bancada, Documentacao, AdminPrompts, AdminContas
+server/equipe.js       dados da equipe de vendas (agregação e comentários, funções puras)
+client/src/pages/      Login, Simulacoes, Inicio, ComoJogar, Preparacao, Conversa, Resultado,
+                       Conversas, Equipe, Material, Bancada, Documentacao, AdminPrompts, AdminContas
 client/src/treino.jsx  peças da conversa por canal (WhatsApp, ligação, vídeo, vozes)
 tests/                 vitest (fora do git)
 ```

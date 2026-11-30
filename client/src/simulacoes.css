@@ -1,0 +1,223 @@
+/* Aura Simulações: o início com as simulações, o Como jogar e os dados da
+   equipe de vendas. Só sobre os tokens de index.css. */
+
+/* ── Menu: simulações em produção (sem link) ───────────── */
+.sidebar-nav .nav-em-producao {
+  display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px;
+  color: var(--chapter-soft); font-size: 14px; font-weight: 600; opacity: 0.6; cursor: default;
+}
+.sidebar-nav .nav-em-producao svg { flex-shrink: 0; width: 16px; height: 16px; }
+
+/* ── Início: simulações ──────────────────────────────── */
+.sim-status {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+}
+.sim-status svg { width: 13px; height: 13px; }
+.sim-status.disponivel { background: var(--mint); color: var(--brand); border: 1px solid var(--mint-2); }
+[data-theme="dark"] .sim-status.disponivel { color: var(--aura-ink); }
+.sim-status.em-producao { background: var(--warn-tint); color: var(--warn); border: 1px solid rgba(196, 128, 32, 0.3); }
+
+.sim-destaque {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--brand);
+  border-radius: var(--radius-lg); padding: 26px 28px; box-shadow: var(--shadow-sm);
+}
+.sim-destaque h3 { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
+.sim-destaque p { margin: 0; color: var(--ink-soft); line-height: 1.6; max-width: 640px; }
+.sim-destaque-acoes { display: flex; flex-direction: column; gap: 8px; min-width: 250px; }
+.sim-destaque-acoes .btn { justify-content: center; gap: 8px; }
+.sim-destaque-acoes .btn svg { width: 16px; height: 16px; }
+
+.sim-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
+.sim-card {
+  background: var(--surface-2); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg);
+  padding: 20px 22px; cursor: not-allowed; user-select: none;
+}
+.sim-card h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: var(--ink-soft); }
+.sim-card p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-faint); }
+
+/* ── Como jogar ──────────────────────────────────────── */
+.cj-passos {
+  list-style: none; padding: 0; margin: 0 0 28px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px;
+}
+.cj-passos li {
+  background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--aura);
+  border-radius: var(--radius); padding: 16px 18px;
+}
+.cj-num { font-size: 26px; font-weight: 300; color: var(--aura-ink); }
+.cj-passos h4 { margin: 4px 0 6px; font-size: 16px; font-weight: 800; }
+.cj-passos p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+
+.cj-demo {
+  position: relative; overflow: hidden; border-radius: var(--radius-lg); padding: 30px 32px; margin-bottom: 10px;
+  background: var(--chapter); color: var(--chapter-ink);
+}
+.cj-demo::after { width: 380px; height: 380px; right: -150px; bottom: -200px; }
+.cj-demo > * { position: relative; }
+.cj-demo .eyebrow { color: var(--aura); }
+.cj-demo h3 { color: #fff; font-size: 24px; margin: 0 0 10px; }
+.cj-demo-texto p { color: var(--chapter-soft); line-height: 1.6; margin: 0 0 20px; max-width: 680px; }
+.cj-escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px; max-width: 760px; }
+.cj-escolha label {
+  display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 0; padding: 12px 14px;
+  border-radius: var(--radius); border: 1.5px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04);
+  color: var(--chapter-ink); transition: border-color 0.15s, background 0.15s;
+}
+.cj-escolha label:hover { border-color: rgba(255, 255, 255, 0.3); }
+.cj-escolha label.ativo { border-color: var(--aura); background: rgba(10, 186, 181, 0.14); }
+.cj-escolha input { position: absolute; opacity: 0; pointer-events: none; }
+.cj-escolha label:has(input:focus-visible) { box-shadow: var(--ring); }
+.cj-escolha-icone { display: inline-flex; color: var(--aura); }
+.cj-escolha span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.cj-escolha b { color: #fff; font-weight: 800; }
+.cj-escolha small { color: var(--chapter-soft); font-size: 13px; }
+.cj-demo-acoes { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cj-aviso { color: var(--chapter-soft); font-size: 13.5px; margin: 0; }
+
+.cj-criterios { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.cj-criterio { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.cj-criterio b { font-weight: 800; }
+.cj-criterio p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+.cj-fim { margin: 28px 0 40px; }
+
+/* Guia da demonstração, ao lado da conversa */
+.chip-demo { background: var(--chapter); color: var(--aura); border-color: var(--chapter); }
+[data-theme="dark"] .chip-demo { background: var(--mint-2); color: var(--aura-ink); }
+.guia-demo { border-color: var(--aura); }
+.guia-fases { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.guia-fases li { position: relative; padding: 6px 0 6px 22px; font-size: 14px; color: var(--ink-faint); }
+.guia-fases li::before {
+  content: ""; position: absolute; left: 3px; top: 11px; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--line-strong); background: var(--surface);
+}
+.guia-fases li.feita { color: var(--ink-soft); }
+.guia-fases li.feita::before { background: var(--aura); border-color: var(--aura); }
+.guia-fases li.atual { color: var(--ink); }
+.guia-fases li.atual::before { border-color: var(--aura); box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.25); }
+.guia-fases li b { font-weight: 800; }
+.guia-fases li p { margin: 4px 0 2px; font-size: 13.5px; line-height: 1.55; color: var(--ink-soft); }
+
+/* ── Dados da equipe de vendas ───────────────────────── */
+.eq-faixa-exemplo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-left-color: var(--warn); }
+.eq-vazio { text-align: center; padding: 40px 24px; }
+.eq-vazio p { color: var(--ink-soft); max-width: 520px; margin: 0 auto 18px; line-height: 1.6; }
+
+.eq-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.eq-kpi {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.eq-kpi span { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+.eq-kpi b { font-size: 32px; font-weight: 300; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.eq-kpi b small { font-size: 14px; font-weight: 600; color: var(--ink-faint); }
+.eq-kpi b.eq-kpi-alerta { color: var(--danger); }
+
+.eq-duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.eq-grafico h3 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.eq-legenda { margin: 0 0 16px; font-size: 13px; color: var(--ink-faint); }
+
+/* Ranking: barras horizontais com a média da equipe tracejada. */
+.eq-ranking { --rotulo-w: 130px; --valor-w: 40px; position: relative; display: grid; gap: 6px; }
+.eq-ranking-ref {
+  position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--ink-faint); opacity: 0.6; pointer-events: none;
+}
+.eq-ranking-linha {
+  display: grid; grid-template-columns: var(--rotulo-w) minmax(0, 1fr) var(--valor-w); align-items: center;
+  color: var(--ink); text-decoration: none; border-radius: 6px; padding: 3px 0;
+}
+.eq-ranking-linha:hover { background: var(--surface-2); text-decoration: none; }
+.eq-ranking-nome { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+.eq-ranking-trilho, .eq-barra-trilho { height: 14px; display: block; }
+.eq-ranking-barra, .eq-barra { display: block; height: 100%; background: var(--brand); border-radius: 0 4px 4px 0; min-width: 2px; }
+.eq-ranking-linha:hover .eq-ranking-barra { background: var(--brand-hover); }
+.eq-ranking-valor { text-align: right; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.eq-barras { display: grid; gap: 7px; }
+.eq-barra-linha { display: grid; grid-template-columns: 120px minmax(0, 1fr) 96px; align-items: center; gap: 0; }
+.eq-barra-trilho { background: var(--surface-2); border-radius: 0 4px 4px 0; }
+.eq-barra-nome { font-size: 13.5px; font-weight: 600; color: var(--ink-soft); padding-right: 10px; }
+.eq-barra-valor { padding-left: 10px; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.eq-barra-valor small { font-weight: 600; color: var(--ink-faint); }
+.eq-barras.compacto .eq-barra-linha { grid-template-columns: 104px minmax(0, 1fr) 84px; }
+.eq-barras.compacto .eq-barra-trilho { height: 10px; }
+.eq-barras.compacto .eq-barra-nome, .eq-barras.compacto .eq-barra-valor { font-size: 12.5px; }
+
+/* Mapa de critérios: tabela com células em tons de teal. */
+.eq-mapa-rolagem { overflow-x: auto; }
+.eq-mapa { border-collapse: separate; border-spacing: 2px; width: 100%; font-variant-numeric: tabular-nums; }
+.eq-mapa th { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink-soft); text-align: center; padding: 6px 4px; white-space: nowrap; }
+.eq-mapa thead th:first-child, .eq-mapa tbody th { text-align: left; }
+.eq-mapa tbody th { font-size: 14px; letter-spacing: 0; color: var(--ink); padding-right: 12px; }
+.eq-mapa tbody th a { color: inherit; }
+.eq-mapa td { text-align: center; font-size: 13.5px; font-weight: 800; padding: 9px 6px; border-radius: 4px; min-width: 56px; }
+.eq-mapa td.eq-mapa-vazio { color: var(--ink-faint); background: var(--surface-2); }
+.eq-mapa td.eq-mapa-geral { background: none; }
+
+/* Cartão de cada vendedor */
+.eq-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 18px; margin-bottom: 40px; }
+.eq-cartao { margin: 0; scroll-margin-top: 24px; }
+.eq-cartao:target { border-color: var(--aura); box-shadow: var(--ring); }
+.eq-cartao-cabeca { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.eq-cartao-cabeca h4 { margin: 0; font-size: 19px; font-weight: 800; }
+.eq-cartao-sub { font-size: 13px; color: var(--ink-faint); }
+.eq-cartao h5 { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aura-ink); }
+.eq-cartao-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.eq-cartao-numeros div { background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 10px; }
+.eq-cartao-numeros dt { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.eq-cartao-numeros dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.eq-tend.sobe { color: var(--success); }
+.eq-tend.cai { color: var(--danger); }
+.eq-cartao-graficos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 16px; }
+
+.eq-evolucao { position: relative; }
+.eq-evolucao svg { display: block; width: 100%; height: auto; overflow: visible; }
+.eq-grade { stroke: var(--line); stroke-width: 1; }
+.eq-ref { stroke: var(--ink-faint); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.7; }
+.eq-linha { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.eq-ponto { fill: var(--brand); stroke: var(--surface); stroke-width: 2; pointer-events: none; }
+.eq-alvo { fill: transparent; cursor: default; }
+.eq-evolucao g:focus { outline: none; }
+.eq-evolucao g:focus-visible .eq-ponto { stroke: var(--aura); }
+.eq-eixo { font-size: 9.5px; fill: var(--ink-faint); font-family: var(--font); }
+.eq-dica {
+  position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; z-index: 2;
+  background: var(--ink); color: var(--surface); border-radius: var(--radius-sm); padding: 6px 10px;
+  font-size: 12.5px; white-space: nowrap; box-shadow: var(--shadow);
+}
+.eq-dica small { display: block; opacity: 0.75; font-size: 11.5px; }
+
+.eq-comentario { background: var(--mint); border: 1px solid var(--mint-2); border-radius: var(--radius); padding: 14px 16px; }
+.eq-comentario p { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+.eq-comentario p:last-child { margin-bottom: 0; }
+.eq-rotulo {
+  display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 1px 8px; border-radius: 999px; margin-right: 4px; vertical-align: 1px;
+}
+.eq-rotulo.forte { background: var(--surface); color: var(--success); border: 1px solid var(--line); }
+.eq-rotulo.desenvolver { background: var(--surface); color: var(--warn); border: 1px solid var(--line); }
+.eq-rotulo.proximo { background: var(--brand); color: var(--on-brand); }
+
+.eq-ultimas { margin-top: 14px; }
+.eq-ultimas ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.eq-ultimas li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-size: 14px; }
+.eq-ultimas li span { color: var(--ink-faint); font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .eq-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eq-duas { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sim-destaque { grid-template-columns: 1fr; padding: 22px 18px; }
+  .sim-destaque-acoes { min-width: 0; }
+  .cj-demo { padding: 24px 18px; }
+  .eq-cartao-graficos { grid-template-columns: 1fr; }
+  .eq-cartao-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eq-ranking { --rotulo-w: 104px; }
+  .eq-kpi b { font-size: 26px; }
+}
+
+/* Início da simulação de vendas: o atalho para o Como jogar, no cabeçalho. */
+.page-hero p.hero-link { margin-top: 14px; font-size: 14.5px; }
+.page-hero p.hero-link a { color: var(--aura); font-weight: 700; }
